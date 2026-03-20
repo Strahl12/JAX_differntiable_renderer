@@ -22,7 +22,7 @@ def ray_sphere_intersection(ray_origin: VecN, ray_direction: VecN, sphere_centre
     h = jnp.dot(ray_direction, oc) 
     c = jnp.dot(oc, oc) - radius**2
 
-    delta = h**2 - 4 * a * c
+    delta = h**2 - a * c
 
     hit = delta >= 0 
 
