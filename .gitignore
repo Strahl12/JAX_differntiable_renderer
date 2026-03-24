@@ -1,0 +1,50 @@
+# Virtual environment
+.env/
+venv/
+env/
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# JAX / XLA cache
+.jax_cache/
+jax_cache/
+
+# Output files
+*.mp4
+*.gif
+*.png
+*.jpg
+*.jpeg
+*.exr
+*.hdr
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment variables
+.env.local
+.env.*.local
