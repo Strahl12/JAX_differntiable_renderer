@@ -26,7 +26,7 @@ def ray_sphere_intersection(ray_origin: VecN, ray_direction: VecN, sphere_centre
 
     hit = delta >= 0 
 
-    sqrt_d = jnp.sqrt(jnp.maximum(delta, 0))
+    sqrt_d = jnp.sqrt(jnp.maximum(delta, 1e-7))
     root_near = (h - sqrt_d) / a
     root_far = (h + sqrt_d) / a
 
@@ -37,7 +37,8 @@ def ray_sphere_intersection(ray_origin: VecN, ray_direction: VecN, sphere_centre
             jnp.where(root_far >0, root_far, jnp.inf)
         )
     t = jnp.where(hit, t, jnp.inf)
-    p = ray(ray_origin, ray_direction, t)
+    safe_t = jnp.where(hit, t, 0.0)  # avoid inf * 0 = NaN in backprop
+    p = ray(ray_origin, ray_direction, safe_t)
     outward_unit_n = (p - sphere_centre) / radius
     
     return hit, t, p, outward_unit_n 

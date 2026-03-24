@@ -6,7 +6,7 @@ def ray_colour(ray_origin, ray_direction, sphere_centre, radius):
     hit, t, p, normal = ray_sphere_intersection(ray_origin, ray_direction, sphere_centre, radius) 
     
     # hit colour
-    sphere_colour = 0.5 * normal + jnp.ones(3)
+    sphere_colour = 0.5 * (normal + jnp.ones(3))
 
     # sky colour
     unit_direction = normalise(ray_direction)
