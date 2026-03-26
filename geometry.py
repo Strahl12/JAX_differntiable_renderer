@@ -43,6 +43,32 @@ def ray_sphere_intersection(ray_origin: VecN, ray_direction: VecN, sphere_centre
     
     return hit, t, p, outward_unit_n 
 
+def scene_intersection(ray_origin, ray_direction, centres, radii, material_ids): 
+    """Test ray intersection against all spheres, simulatenously.
+        centres and radii define N spheres - these define the geometry for the scene. A single ray is shot into the scene. We get back all intersection results for the N spheres, and take the 'closest' to the ray n
+    """
+    intersect_all = vmap(ray_sphere_intersection, in_axes=(None, None, 0, 0))
+    hits, ts, hit_points, normals = intersect_all(
+            ray_origin, ray_direction, centres, radii
+            )
+
+    # Find closest valid hit (smallest positive t value)
+    valid_ts = jnp.where(hits, ts, jnp.inf)
+    closest_idx = jnp.argmin(valid_ts)
+
+    t = valid_ts[closest_idx]
+    p = hit_points[closest_idx]
+    normal = normals[closest_idx]
+    maerial_id = matherial+ids[closest_idx]
+    hit = jnp.isfinite(t)
+
+    return hit, t, p, normal, material_id
+
+
+
+
+    
+
 def main():
     ray_origin = jnp.array([0.0, 0.0, 0.0])
     ray_direction = jnp.array([0.0, 0.0, -1.0])
