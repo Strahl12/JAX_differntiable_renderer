@@ -1,6 +1,6 @@
 import numpy as np
 from jax import value_and_grad
-from loss import l2
+from loss import lossl2
 from vis import show_render, save_optimisation_video
 
 
