@@ -12,7 +12,6 @@ def ray(origin: VecN, direction: VecN, t: Scalar) -> VecN:
     """Returns the point at parameter t along the ray"""
     return origin + t * direction
 
-
 def ray_sphere_intersection(ray_origin: VecN, ray_direction: VecN, sphere_centre: VecN, radius: Scalar):
     """ If and where a ray intersects a sphere"""
 
@@ -45,7 +44,7 @@ def ray_sphere_intersection(ray_origin: VecN, ray_direction: VecN, sphere_centre
 
 def scene_intersection(ray_origin, ray_direction, centres, radii, material_ids): 
     """Test ray intersection against all spheres, simulatenously.
-        centres and radii define N spheres - these define the geometry for the scene. A single ray is shot into the scene. We get back all intersection results for the N spheres, and take the 'closest' to the ray n
+        centres and radii define N spheres - these define the geometry for the scene. A single ray is shot into the scene. We get back all intersection results for the N spheres, and take the 'closest' to the ray origin
     """
     intersect_all = vmap(ray_sphere_intersection, in_axes=(None, None, 0, 0))
     hits, ts, hit_points, normals = intersect_all(
@@ -59,15 +58,10 @@ def scene_intersection(ray_origin, ray_direction, centres, radii, material_ids):
     t = valid_ts[closest_idx]
     p = hit_points[closest_idx]
     normal = normals[closest_idx]
-    maerial_id = matherial+ids[closest_idx]
+    material_id = material_ids[closest_idx]
     hit = jnp.isfinite(t)
 
     return hit, t, p, normal, material_id
-
-
-
-
-    
 
 def main():
     ray_origin = jnp.array([0.0, 0.0, 0.0])
