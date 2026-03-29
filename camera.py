@@ -1,5 +1,8 @@
 import jax.numpy as jnp
-from utils import normalise
+from utils import normalise, random_in_unit_disk_jax
+from jaxtyping import Float, Array
+
+CameraParams = tuple[int, int, float, Float[Array, "3"], Float[Array, "3"],Float[Array, "3"],Float[Array, "3"],Float[Array, "3"],Float[Array, "3"]]
 
 def create_camera(image_width, image_height):
     """Set up a simple camera"""
@@ -35,8 +38,63 @@ def camera_get_ray(i, j, image_width, image_height):
     ray_direction = normalise(pixel_centre - cam_centre)
     return cam_centre, ray_direction
 
-def main():
-    print(camera_get_ray(1, 1, 128, 128))
+def create_positionable_camera(image_width: int, image_height: int, vfov: float, lookfrom: Float[Array, "3"], lookat: Float[Array, "3"], oritentation: Float[Array, "3"], defocus_angle: float, focus_dist: float) -> CameraParams:
+    """
+        Create a variable camera. 
 
-if __name__ == "__main__":
-    main()
+        Args:
+            vfov: float - vertical field of view (degrees)
+            lookfrom: Float[Array, "3"] - the camera's position in the scene. 
+            lookat: Float[Array, "3"] - the point at which the camera is looking. `lookat - lookfrom` becomes the cameras forward diection 
+            orientation: Float[Array, "3"] - sets the orientation for the camera 
+            defocus_angle: float - angular size of aperture. 0 = perfect pinhole model 
+            focus_dist: float - distance along forward axis to the focal plane
+
+        Returns:
+            CameraParams
+    """
+
+    aspect_ratio = image_width / image_height
+
+    forward_direction = lookfrom - lookat
+    focal_length = jnp.linalg.norm(forward_direction)
+    theta = jnp.deg2rad(vfov)
+    h = jnp.tan(theta/2)
+    viewport_height = 2.0 * h * focus_dist 
+    viewport_width = viewport_height * aspect_ratio
+
+    camera_centre = lookfrom 
+
+    w = normalise(forward_direction)
+    u = normalise(jnp.cross(oritentation, w))
+    v = jnp.cross(w, u)
+
+    viewport_u = viewport_width * u 
+    viewport_v = viewport_height * -v 
+
+    pixel_delta_u = viewport_u / image_width 
+    pixel_delta_v = viewport_v / image_height
+
+    viewport_upper_left = (
+            camera_centre - focus_dist * w - viewport_u/2.0 - viewport_v/2.0
+            )
+    pixel00_loc = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v)
+
+    # Calculate camera defocus disk basis vectors 
+    defocus_radius = focus_dist * jnp.tan(jnp.deg2rad(defocus_angle / 2))
+    defocus_disk_u = u * defocus_radius 
+    defocus_disk_v = v * defocus_radius
+
+    return image_width, image_height, aspect_ratio, camera_centre, pixel00_loc, pixel_delta_u, pixel_delta_v, defocus_disk_u, defocus_disk_v
+
+
+def defocus_disk_sample(key, camera_centre, defocus_disk_u, defocus_disk_v):
+    """
+        Randomly sample a point in the camera defocus disk
+    """
+    p = random_in_unit_disk_jax(key)
+    return camera_centre + p[0] * defocus_disk_u + p[1] * defocus_disk_v
+
+
+
+
