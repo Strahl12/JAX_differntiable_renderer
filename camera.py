@@ -1,4 +1,5 @@
 import jax.numpy as jnp
+from jax import random
 from utils import normalise, random_in_unit_disk_jax
 from jaxtyping import Float, Array
 
@@ -96,5 +97,18 @@ def defocus_disk_sample(key, camera_centre, defocus_disk_u, defocus_disk_v):
     return camera_centre + p[0] * defocus_disk_u + p[1] * defocus_disk_v
 
 
+def camera_get_ray_antialiased(i: int, j:int, image_width: int, image_height: int, vfov: float, lookfrom: Float[Array, "3"], lookat: Float[Array, "3"], oritentation: Float[Array, "3"], defocus_angle: float, focus_dist: float, rng_key):
+
+    _, _, _, camera_centre, pixel00_loc, pixel_delta_u, pixel_delta_v, defocus_disk_u, defocus_disk_v = create_positionable_camera(image_width, image_height, vfov, lookfrom, lookat, oritentation, defocus_angle, focus_dist)
+
+    key, subkey1, subkey2 = random.split(rng_key, 3)
+
+    offset_u, offset_v = random.uniform(subkey1, (2,), minval=-0.5, maxval=0.5)
+    pixel_centre = pixel00_loc + ((i + offset_u) * pixel_delta_u) + ((j + offset_v) * pixel_delta_v)
+
+    ray_origin = jnp.where(defocus_angle <= 0, camera_centre, defocus_disk_sample(subkey2, camera_centre, defocus_disk_u, defocus_disk_v))
+    ray_direction = normalise(pixel_centre - ray_origin)
+
+    return ray_origin, ray_direction
 
 

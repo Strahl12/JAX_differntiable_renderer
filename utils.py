@@ -1,4 +1,5 @@
-from jax import random 
+import jax
+from jax import random
 import jax.numpy as jnp
 
 def normalise(v, eps=1e-8):
