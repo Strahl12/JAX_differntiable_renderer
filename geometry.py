@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 from jax import jit, vmap, grad 
 import time 
 from jaxtyping import Float, Array, Scalar
+from utils import random_in_unit_disk_jax
 
 VecN = Float[Array, "N"]
 
